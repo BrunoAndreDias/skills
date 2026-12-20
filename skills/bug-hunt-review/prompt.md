@@ -1,0 +1,41 @@
+Review a code change for bugs and return the findings as JSON. Work offline, from the repo root.
+
+You orchestrate. Subagents read the code and scripts carry their reports between them, so you never read the diff, the code or the reports yourself, and you never retype them. `D` below is the work directory that step 1 prints.
+
+Every subagent is started with the Agent tool, `subagent_type: "general-purpose"`, `model: "sonnet"`, `run_in_background: false`, and gets the one-line prompt given in its step, with `D` filled in, and nothing else. Subagents started together in one message run in parallel and their replies come back in that same turn, so there is nothing to wait for: set no timers and schedule no wakeups.
+
+## 1. Prepare
+
+Run `python3 {{KIT}}/prep.py {{SPEC}} {{DIFF_CMD}}`.
+
+It prints `D` and the hunters. If it prints `EMPTY`, the review ends with `[]`.
+
+## 2. Hunt
+
+Start one hunter per name printed, all in one message, each with `effort: "low"`. A hunter's prompt, for the hunter printed as `<key> = <angle>`:
+
+```
+This change has bugs in <angle> that its author missed. Find them. Your instructions are in D/hunt-<key>.md: read that file first and follow it.
+```
+
+Done when every hunter has replied.
+
+## 3. Collect
+
+Run `python3 {{KIT}}/merge.py D`. It prints the number of reports and the verifier batches. If it names a hunter whose report is missing, start that hunter once more and run it again. `reports: 0` ends the review with `[]`.
+
+## 4. Verify
+
+Start one verifier per batch printed, all in one message. A verifier's prompt:
+
+```
+I just received some bug reports about a code change. I'm not sure whether each one is real. Can you check them for me? The reports and the way to answer are in D/<batch file>: read that file first.
+```
+
+Done when every verifier has replied.
+
+## 5. Output
+
+Run `python3 {{KIT}}/final.py D`. If it names a missing verdict file, start that verifier once more and run it again.
+
+Your final message is the array it prints, copied unchanged into one fenced `json` block, and nothing else.

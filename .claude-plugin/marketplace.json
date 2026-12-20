@@ -1,0 +1,11 @@
+{
+  "name": "bruno-skills",
+  "owner": { "name": "BrunoAndreDias" },
+  "plugins": [
+    {
+      "name": "bruno-skills",
+      "source": "./",
+      "description": "Bruno's own skills. Starts with bug-hunt-review."
+    }
+  ]
+}
