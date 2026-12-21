@@ -1,5 +1,7 @@
 # Bench results
 
+> Note: the numbers below are rev 9. The current hardening and extension changes have not been re-benchmarked yet.
+
 How this skill was measured, for the next round of tuning. Each review ran headless as `claude -p --model opus --effort medium` on a copy of a workout-tracking PR, with the PR body as the brief. "A built-in" is Claude Code's `/code-review high`; rev 2 to rev 9 are earlier versions of this skill, rev 9 being the one in this folder. The answer key (56 issues, labelled by neutral Sonnet checks) lived in the bench and was not kept.
 
 Every row is one run. Dev set = 6 PRs with 11 must-catch issues. Held out = #509 (later bug #510) and #582 (later bug #583, visual).

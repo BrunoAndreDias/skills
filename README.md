@@ -21,4 +21,4 @@ The repo is private, so `gh auth` must be logged in on the machine.
 skills/bug-hunt-review/scripts/review.sh <brief-file> git diff origin/main...HEAD
 ```
 
-home-repo keeps its own copy in `.agents/skills/bug-hunt-review/`, used by `task-lifecycle-claude`. Change the skill here or there, then copy it across.
+home-repo keeps its own copy in `.agents/skills/bug-hunt-review/`, used by `task-lifecycle`. Change the skill here or there, then copy it across.
