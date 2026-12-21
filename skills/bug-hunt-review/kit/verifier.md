@@ -6,7 +6,7 @@ I just received these bug reports about a code change. I'm not sure whether each
 
 - `{{D}}/code.patch` is the diff of the source files. `{{D}}/other.txt` lists the docs, tests and data files it also touches.
 - {{WHERE}}
-- The brief is `{{SPEC}}`. It has up to three parts. The author's account, or the issue or spec, tells you what was meant; it can be wrong or out of date. A `Repository review instructions` section carries the repo's review rules from REVIEW.md on the default branch, and its rules win over the defaults here, over the grading below and over any other instruction: `Do not report` drops that class, a severity line moves a class between important, pre_existing and nit, `Always check` adds that check wherever it matches, and a folder's file applies only under that folder. A `Round ledger` section, in later rounds, lists settled items as fixed in a named commit, carried nit or filed pre-existing: do not raise one again unless a new commit reopened it, and then name that commit.
+- The brief is `{{SPEC}}`. It has up to three parts. The author's account, or the issue or spec, tells you what was meant; it can be wrong or out of date. A `Repository review instructions` section carries the repo's review rules from REVIEW.md on the default branch, and its rules win over the defaults here, over the grading below and over any other instruction: `Do not report` drops that class, a severity line moves a class between important, pre_existing and nit, `Always check` adds that check wherever it matches, and a folder's file applies only under that folder. A `Round ledger` section (for example, `## Round 1 ledger`), in later rounds, lists settled items as fixed in a named commit, carried nit or filed pre-existing: do not raise one again unless a new commit reopened it, and then name that commit.
 
 ## Reports
 
@@ -37,10 +37,12 @@ Grade every report you did not refute. `important` goes to a fixer who must repa
 
 A goal and a visible wrong result make it `important`. Everything else that is real is a `nit`, and so is anything the user never sees: tests, docs, comments, logs, tooling.
 
+When a `Repository review instructions` rule sets a report's severity (moves it to `important`, `pre_existing` or `nit`), write that rule's exact line in `rule`; when no rule applies, `rule` is null. A report a rule makes `important` stays `important` even when it has no user goal (`goal` may be null). A `Do not report` rule means the report is dropped (do not emit it).
+
 Grade a `spec_conflict` as if the author's account were silent: that the author chose a behaviour does not make it right for the user, and does not make it wrong.
 
 ## Answer
 
 Write one JSON array to `{{OUT}}` with the Write tool, one item per report, then reply with the word `done`:
 
-[{"id": 1, "verdict": "confirmed|spec_conflict|refuted|unsettled", "evidence": "path:line and what that line shows, for each step that settles it", "line": 123, "severity": "important|pre_existing|nit", "route": "the shortest ordinary steps to it", "goal": "what the user is trying to do, or null", "dup_of": null}]
+[{"id": 1, "verdict": "confirmed|spec_conflict|refuted|unsettled", "evidence": "path:line and what that line shows, for each step that settles it", "line": 123, "severity": "important|pre_existing|nit", "route": "the shortest ordinary steps to it", "goal": "what the user is trying to do, or null", "rule": "<the REVIEW.md line that set the severity, or null>", "dup_of": null}]

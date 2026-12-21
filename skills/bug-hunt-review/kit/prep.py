@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """prep.py <spec-path> <diff command...>   Run from the repo root.
 Splits the diff into source code and the rest, and writes one instruction file per hunter."""
-import sys,subprocess,tempfile,os,re,shlex,json
+import sys,subprocess,tempfile,os,re,shlex,json,shutil
 KIT=os.path.dirname(os.path.abspath(__file__))
+D=None
 if len(sys.argv)<3:
     print('ERROR: usage: prep.py <spec-path> <diff command...>'); sys.exit(2)
 spec=sys.argv[1]; cmd=sys.argv[2:]
@@ -16,6 +17,7 @@ def sh(a):
     if r.returncode!=0:
         msg=(r.stderr or r.stdout or '').strip()
         print(f"ERROR: command failed ({r.returncode}): {' '.join(shlex.quote(c) for c in a)}"+(f": {msg}" if msg else ''))
+        if D: shutil.rmtree(D, ignore_errors=True)
         sys.exit(2)
     return r.stdout
 def fill(tpl,vals):
@@ -51,6 +53,9 @@ if rng:
 else:
     revs=[c for c in base_cmd[2:] if not c.startswith('-') and '..' not in c]
     if revs: base=revs[0]
+envbase=os.environ.get('BUGHUNT_BASE')
+if envbase:
+    base=sh(['git','rev-parse',envbase]).strip() or envbase
 where=("The working tree holds the changed code: read files straight from disk." if tree else
        f"The working tree is on another version. Read the changed code with `git show {right}:<path>` and leave the tree as it is.")
 if tree and codep and sh(['git','status','--porcelain','--']+codep).strip():

@@ -22,7 +22,7 @@ Done when every hunter has replied.
 
 ## 3. Collect
 
-Run `python3 "{{KIT}}/merge.py" "D"`. It prints the number of reports and the verifier batches. If it names a hunter whose report is missing or unreadable, start that hunter once more and run it again, once at most. If the message still names a hunter, reply with that message and stop; do not invent findings or return `[]`. `reports: 0` ends the review with `[]`.
+Run `python3 "{{KIT}}/merge.py" "D"`. It prints the number of reports and the verifier batches. If it names a hunter whose report is missing or unreadable, start that hunter once more and run it again, once at most. If the message still names a hunter, reply with that message and stop; do not invent findings or return `[]`. If it prints `reports: 0`, run `python3 "{{KIT}}/final.py" "D"` and reply with the array it prints, copied unchanged into one fenced `json` block and nothing else, so the work directory is cleaned.
 
 ## 4. Verify
 
