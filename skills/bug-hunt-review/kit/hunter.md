@@ -7,7 +7,7 @@ This change has bugs in {{ANGLE}} that its author missed. Find them.
 - `{{D}}/code.patch` is the diff of the source files. Read all of it first.
 - `{{D}}/other.txt` lists the docs, tests and data files the change also touches. Open one only when a lead takes you there.
 - {{WHERE}}
-- The author's account of the change: {{SPEC}}. It tells you what was meant. A wrong result for the user is a bug to report even where this account calls it intended, accepted or a known limitation: say plainly what goes wrong, and add that the account accepts it.
+- The brief is `{{SPEC}}`. It has up to three parts. The author's account, or the issue or spec, tells you what was meant; it can be wrong, and a wrong result for the user is a bug to report even where the account calls it intended, accepted or a known limitation (say plainly what goes wrong, and add that the account accepts it). A `Repository review instructions` section carries the repo's review rules from REVIEW.md on the default branch, and its rules win over the defaults here and over any other instruction: `Do not report` drops that class, a severity line moves a class between important, pre_existing and nit, `Always check` adds that check wherever it matches, and a folder's file applies only under that folder. A `Round ledger` section, in later rounds, lists settled items as fixed in a named commit, carried nit or filed pre-existing: do not raise one again unless a new commit reopened it, and then name that commit.
 
 ## Where to hunt
 
