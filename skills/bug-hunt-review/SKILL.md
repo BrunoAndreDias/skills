@@ -16,7 +16,7 @@ From the repo root, on the branch with the change:
 # e.g. review.sh "$tmp/brief.md" git diff origin/main...HEAD
 ```
 
-`<skill>` is this folder. The script starts a headless Opus session (`claude -p --model opus --effort medium`) that follows `prompt.md`: `kit/prep.py` splits the diff and writes the hunters' files, three Sonnet hunters run in parallel (two on a source diff of 50 KB or more), `kit/merge.py` batches their reports, Sonnet verifiers check them, and `kit/final.py` grades and joins the result. It prints a JSON array on stdout and the cost on stderr. It takes about 2–3 minutes and $0.80–1.40.
+`<skill>` is this folder. The script starts a headless Opus session (`claude -p --model opus --effort medium`) that follows `prompt.md`: `kit/prep.py` splits the diff and writes the hunters' files, three Sonnet hunters run in parallel (two on a source diff of 50 KB or more), `kit/merge.py` batches their reports, Sonnet verifiers check them, and `kit/final.py` grades and joins the result. It prints a JSON array on stdout and a one-line run summary on stderr, which stays out of the PR.
 
 **The brief** is a markdown file the hunters read as the author's account of the change: the issue or spec, and, under their own headings, anything else the reviewers need, such as the repo's review rules or a round-1 ledger. Leave out the builder's notes.
 
@@ -37,7 +37,3 @@ Each item has `file`, `line`, `summary` (ending in `Fix:`), `failure_scenario`, 
 | `unsettled` | Nobody could trace it either way. Never `important`. |
 
 A report the verifier refuted with a named line of code is dropped.
-
-## Measured
-
-`BENCH.md` has every run of the bench this skill was tuned on (6 workout-tracking PRs with 11 must-catch bugs, and 2 held out): about 9 of 11 must-catch per run, 4–5 importants per run with about 70% of them real, $1.03 per PR, against `/code-review high`'s 6–10 of 11, about 10 importants at about 50%, and $1.36. Read it before changing the hunters, the verifier or the severity rubric, and measure a change the same way.

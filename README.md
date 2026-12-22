@@ -4,7 +4,7 @@ My own Claude Code skills, as a private plugin.
 
 | Skill | What it does |
 |---|---|
-| `bug-hunt-review` | Reviews a code change for bugs. Three Sonnet hunters are told the change has bugs and sent to find them; a neutral Sonnet verifier checks and grades each report; only bugs a user hits in ordinary use come back as `important`. Returns JSON. `BENCH.md` has how it was measured against `/code-review high`. |
+| `bug-hunt-review` | Reviews a code change for bugs. Three Sonnet hunters are told the change has bugs and sent to find them; a neutral Sonnet verifier checks and grades each report; only bugs a user hits in ordinary use come back as `important`. Returns JSON. |
 
 ## Install
 
