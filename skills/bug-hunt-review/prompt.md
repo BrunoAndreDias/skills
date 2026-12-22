@@ -2,7 +2,7 @@ Review a code change for bugs and return the findings as JSON. Work offline, fro
 
 You orchestrate. Subagents read the code and scripts carry their reports between them, so you never read the diff, the code or the reports yourself, and you never retype them. `D` below is the work directory that step 1 prints.
 
-Every subagent is started with the Agent tool, `subagent_type: "general-purpose"`, `model: "sonnet"`, `run_in_background: false`, and gets the one-line prompt given in its step, with `D` filled in, and nothing else. Subagents started together in one message run in parallel and their replies come back in that same turn, so there is nothing to wait for: set no timers and schedule no wakeups.
+Every subagent is started with the Agent tool, `subagent_type: "general-purpose"`, `model: "sonnet"`, `effort: "low"`, `run_in_background: false`, and gets the one-line prompt given in its step, with `D` filled in, and nothing else. Subagents started together in one message run in parallel and their replies come back in that same turn, so there is nothing to wait for: set no timers and schedule no wakeups.
 
 ## 1. Prepare
 
@@ -12,7 +12,7 @@ It prints `D` and the hunters. If it prints `EMPTY`, the review ends with `[]`.
 
 ## 2. Hunt
 
-Start one hunter per name printed, all in one message, each with `effort: "low"`. A hunter's prompt, for the hunter printed as `<key> = <angle>`:
+Start one hunter per name printed, all in one message. A hunter's prompt, for the hunter printed as `<key> = <angle>`:
 
 ```
 This change has bugs in <angle> that its author missed. Find them. Your instructions are in D/hunt-<key>.md: read that file first and follow it.

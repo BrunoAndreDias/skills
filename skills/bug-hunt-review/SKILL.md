@@ -16,7 +16,7 @@ From the repo root, on the branch with the change:
 # e.g. review.sh "$tmp/brief.md" git diff origin/main...HEAD
 ```
 
-`<skill>` is this folder. The script starts a headless Opus session (`claude -p --model opus --effort medium`) that follows `prompt.md`: `kit/prep.py` splits the diff and writes the hunters' files, three Sonnet hunters run in parallel (two on a source diff of 50 KB or more), `kit/merge.py` batches their reports, Sonnet verifiers check them, and `kit/final.py` grades and joins the result. It prints a JSON array on stdout and a one-line run summary on stderr, which stays out of the PR.
+`<skill>` is this folder. The script starts a headless Opus session (`claude -p --model opus --effort medium`) that follows `prompt.md`: `kit/prep.py` splits the diff and writes the hunters' files, three Sonnet hunters run in parallel (two on a source diff of 50 KB or more), `kit/merge.py` batches their reports, Sonnet verifiers check them, and `kit/final.py` grades and joins the result. Hunters and verifiers run at low effort. It prints a JSON array on stdout and a one-line run summary on stderr, which stays out of the PR.
 
 **The brief** is a markdown file the hunters read as the author's account of the change: the issue or spec, and, under their own headings, anything else the reviewers need, such as the repo's review rules or a round-1 ledger. Leave out the builder's notes.
 
