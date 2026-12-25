@@ -16,7 +16,7 @@ From the repo root, on the branch with the change:
 # e.g. review.sh "$tmp/brief.md" git diff origin/main...HEAD
 ```
 
-`<skill>` is this folder. The script starts a headless Opus session (`claude -p --model opus --effort medium`) that follows `prompt.md`: `kit/prep.py` splits the diff and writes the hunters' files, three Sonnet hunters run in parallel (two on a source diff of 50 KB or more), `kit/merge.py` batches their reports, Sonnet verifiers check them, and `kit/final.py` grades and joins the result. Hunters and verifiers run at low effort. It prints a JSON array on stdout and a one-line run summary on stderr, which stays out of the PR.
+`<skill>` is this folder. The script starts every agent itself, as headless Sonnet sessions at low effort. A **reader** loads the brief, the changed files and the unchanged files they lean on (`kit/pack.py`). Each hunter and the verifier is a fork of the reader, so it reads all of that from the prompt cache. Three hunters run at the same time, one for each file in `kit/hunters/`, and one verifier checks all their reports. The script prints a JSON array on stdout and a one-line run summary on stderr, which stays out of the PR.
 
 **The brief** is a markdown file the hunters read as the author's account of the change: the issue or spec, and, under their own headings, anything else the reviewers need, such as the repo's review rules or a round-1 ledger. Leave out the builder's notes.
 
@@ -26,9 +26,9 @@ Each item has `file`, `line`, `summary` (ending in `Fix:`), `failure_scenario`, 
 
 | severity | meaning |
 |---|---|
-| `important` | The verifier traced it, it is new in this change, and a user on an ordinary route with a goal they can name sees a wrong result. |
-| `pre_existing` | The version before the change does the same wrong thing. |
-| `nit` | Real but not hit in ordinary use, or not seen by the user, or not settled. |
+| `important` | The verifier traced it, it is new in this change, and a regular user would meet it at least about once a month, doing something on purpose, and see a wrong result. Or it can lose or corrupt saved data, however rarely. |
+| `pre_existing` | As `important`, but the version before the change does the same wrong thing. |
+| `nit` | Real, new or old, but rarer than that, or not seen by the user, or not settled. |
 
 | verdict | meaning |
 |---|---|
@@ -36,4 +36,8 @@ Each item has `file`, `line`, `summary` (ending in `Fix:`), `failure_scenario`, 
 | `spec_conflict` | Followed to the result, and the brief calls that result intended or accepted. |
 | `unsettled` | Nobody could trace it either way. Never `important`. |
 
-A report the verifier refuted with a named line of code is dropped.
+A report is dropped when the verifier names the line of code that stops it, or when the result breaks nothing: a choice that works as the repo's documents say, or a wish for something nobody promised.
+
+## Change it
+
+The wording of `kit/hunter.md` and `kit/verifier.md` decides what is found and what is kept. `BUG_HUNT_LOG=<folder>` keeps what each agent was asked and answered. Measure a change on several PRs with known bugs before you keep it: one run on one PR says little.

@@ -1,14 +1,6 @@
 # Bug reports to check
 
-I just received these bug reports about a code change. I'm not sure whether each one is real. Can you check them for me?
-
-## The change
-
-- `{{D}}/code.patch` is the diff of the source files. `{{D}}/other.txt` lists the docs, tests and data files it also touches.
-- {{WHERE}}
-- The author's account of the change: {{SPEC}}.
-
-## Reports
+I just received these bug reports about the code change above. I'm not sure whether each one is real. Can you check them for me?
 
 {{REPORTS}}
 
@@ -25,25 +17,35 @@ Judge whether the scenario can happen. Only code settles that; the author's acco
 
 When two reports describe the same defect, give both the same verdict and set `dup_of` on the weaker one to the other's id.
 
+## Is it wrong
+
+A scenario that happens is not yet a bug. For each report you followed to its result, write in `breaks` what the result goes against, as one of these, with the words or the `path:line`:
+
+- data the user entered or had is lost, changed or computed wrong;
+- what a label, message or screen says is untrue at that moment;
+- a control does nothing, or something other than it says;
+- the same action elsewhere in the code does it right, and this place skips a step;
+- a rule in the repo's own documents (glossary, decision records, feature notes) or a promise in the author's account;
+- the user or the run is stuck, crashes or fails.
+
+Before you settle on one, look for the rule the behaviour comes from: search the glossary, the decision records and the comment beside the code for it. Set `breaks` to null when the result is a choice that works as those say, or when the fix would add something nobody promised: a confirmation, an undo, a hint, a second place to see or do the same thing, support for a value or a file nobody uses, a wider check.
+
+Two results are wrong whatever a document or the author's account says about them: the user loses something they typed, logged or dictated, and a message that states something untrue.
+
 ## How much it matters
 
-Grade every report you did not refute. `important` goes to a fixer who must repair it before the change ships. `nit` is recorded and waits. Ask in order:
+Grade every report you did not refute. `important` goes to a fixer who must repair it before the change ships. `pre_existing` becomes an issue. `nit` is recorded and waits. The user is whoever uses what the change ships: the person at the app, or for a script, a workflow, a deploy or a library, the person who runs it or calls it. Fill in these in order:
 
-1. Does the version before the change do the same wrong thing? Then `pre_existing`.
-2. Find the shortest ordinary way to hit it. The report's scenario may take a long or rare route to a bug that a shorter, plainer one also reaches: grade the plainest route the code allows, and write it in `route`.
-3. Name the user's goal on that route: what they are trying to get done, in a few words, such as "log the last set", "take back a removal", "start today's workout". Write it in `goal`. A route has a goal when a user would take every step of it on purpose, using the changed feature's own buttons and fields with ordinary values or values the app filled in. The goal must account for the whole route up to the wrong result, the last step as much as the first. A route with no goal you can name, or one that needs a value the app's controls cannot produce, a narrow timing window, another failure to happen first, or a way of driving the app that few of its users have, has `goal: null`.
-4. Does the user then see something wrong: lost or wrong data, a wrong number or message, a control that does nothing or something other than it says, a screen that contradicts what they just did, a step they expected the app to take that it did not, or being stuck?
-
-A goal and a visible wrong result make it `important`. Everything else that is real is a `nit`, and so is anything the user never sees: tests, docs, comments, logs, tooling.
-
-Grade a `spec_conflict` as if the author's account were silent: that the author chose a behaviour does not make it right for the user, and does not make it wrong.
-
-## The same bug next door
-
-A defect seldom comes alone: the function beside it, the other caller, or the parallel handler for the next kind of item often has it too. For each report you confirmed, look once at those neighbours in the changed code for the same defect. When a neighbour has it and no report above covers it, trace it as you traced the others and add it to your answer as one more item, with a new `id` above the highest one here, `"extra": true`, and its own `file`, `line`, `summary` (two or three short sentences, then 'Fix:' and the change to make) and `failure_scenario`. Add nothing you did not trace.
+1. `pre_existing`: true when the version before the change does the same wrong thing. Open that version to tell.
+2. `route`: the shortest ordinary way to hit it. The report's scenario may take a long or rare route to a bug that a shorter, plainer one also reaches: take the plainest route the code allows.
+3. `goal`: what the user is trying to get done on that route, in a few words, such as "log the last set", "take back a removal", "start today's workout". A route has a goal when a user would take every step of it on purpose, up to the wrong result. Otherwise null.
+4. `needs`: what the route depends on beyond opening the changed feature and using it, in a few words: a state left by an earlier step, a value, a delay, a failure. Null when nothing.
+5. `often`: how often one regular user of the changed feature would meet it, given what `needs` says. `weekly` when it comes up in normal use. `monthly` when it takes a turn that people do take now and then: changing their mind, putting back what they removed, closing or leaving before something finishes, coming back to a screen they left open. `yearly` when it takes two such turns at once, a rare setup, an odd value or an exact timing. `never` when it takes another failure first, going against the instructions, or a value the controls cannot produce. For something that runs once, such as a deploy or a migration, judge it by the chance that this run meets it.
+6. `sees`: what the user then sees that is wrong. Null when nobody sees it: tests, docs, comments, logs.
+7. `data_loss`: true when it can lose or corrupt data already saved, on any route the code allows, however rare. What was still being typed, dictated or shown on a screen is not saved data.
 
 ## Answer
 
-Write one JSON array to `{{OUT}}` with the Write tool, one item per report, then reply with the word `done`:
+Reply with one JSON array and nothing else, one item per report:
 
-[{"id": 1, "verdict": "confirmed|spec_conflict|refuted|unsettled", "evidence": "path:line and what that line shows, for each step that settles it", "line": 123, "severity": "important|pre_existing|nit", "route": "the shortest ordinary steps to it", "goal": "what the user is trying to do, or null", "dup_of": null}]
+[{"id": 1, "verdict": "confirmed|spec_conflict|refuted|unsettled", "evidence": "path:line and what that line shows, for each step that settles it", "line": 123, "dup_of": null, "breaks": "what the result goes against, or null", "pre_existing": false, "route": "the shortest ordinary steps to it", "goal": "what the user is trying to do, or null", "needs": "what the route depends on, or null", "often": "weekly|monthly|yearly|never", "sees": "the wrong thing the user sees, or null", "data_loss": false}]
