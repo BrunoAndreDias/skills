@@ -80,7 +80,7 @@ def is_hunt(value):
 
 
 def is_ruling(value):
-    return isinstance(value, list) and value != [] and all(isinstance(v, dict) and 'id' in v for v in value)
+    return isinstance(value, list) and value != [] and all(isinstance(v, dict) and 'id' in v and v.get('verdict') for v in value)
 
 
 def parse(text, usable):
@@ -114,17 +114,8 @@ def hunt(session):
         found = session.ask_json(f'hunt-{key}', fill('hunter.md', ANGLE=angle, LEADS=leads.strip(), TURNS=TURNS), is_hunt)
         return [{**f, 'by': key} for f in found['findings'] if f.get('file') and f.get('summary')]
 
-    reports, failed = [], []
     with concurrent.futures.ThreadPoolExecutor(len(HUNTERS)) as pool:
-        for job in [pool.submit(one, key) for key in HUNTERS]:
-            try:
-                reports += job.result()
-            except RuntimeError as error:
-                failed.append(str(error))
-    if len(failed) == len(HUNTERS):
-        raise RuntimeError('every hunter failed. ' + failed[0])
-    for failure in failed:
-        print(f'review: went on without a hunter. {failure}', file=sys.stderr)
+        reports = [report for found in pool.map(one, HUNTERS) for report in found]
     reports.sort(key=lambda r: (r['file'], as_line(r.get('line'))))
     return [{'id': i, **r} for i, r in enumerate(reports, 1)]
 
@@ -132,13 +123,17 @@ def hunt(session):
 def verify(session, reports):
     """Each report's verdict, by id. One verifier reads them all, so it can tell which repeat each other."""
     asked = [{k: r.get(k) for k in ('id', 'file', 'line', 'summary', 'failure_scenario')} for r in reports]
-    answer = session.ask_json('verify', fill('verifier.md', REPORTS=json.dumps(asked, indent=1, ensure_ascii=False)), is_ruling)
+
+    def complete(value):
+        return is_ruling(value) and {r['id'] for r in reports} <= {as_line(v['id']) for v in value}
+
+    answer = session.ask_json('verify', fill('verifier.md', REPORTS=json.dumps(asked, indent=1, ensure_ascii=False)), complete)
     return {as_line(v.get('id')): v for v in answer}
 
 
 def refuted(verdict):
     """Whether the verifier named the line of code that stops the scenario."""
-    return verdict.get('verdict') == 'refuted' and bool(re.search(r'[\w./-]+\.\w+:\d+', str(verdict.get('evidence') or '')))
+    return verdict.get('verdict') == 'refuted' and bool(re.search(r'[\w./-]+:\d+', str(verdict.get('evidence') or '')))
 
 
 def original(number, verdicts, known):
