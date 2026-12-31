@@ -117,7 +117,7 @@ def hunt(session):
     with concurrent.futures.ThreadPoolExecutor(len(HUNTERS)) as pool:
         reports = [report for found in pool.map(one, HUNTERS) for report in found]
     reports.sort(key=lambda r: (r['file'], as_line(r.get('line'))))
-    return [{'id': i, **r} for i, r in enumerate(reports, 1)]
+    return [{**r, 'id': i} for i, r in enumerate(reports, 1)]
 
 
 def verify(session, reports):
@@ -133,7 +133,7 @@ def verify(session, reports):
 
 def refuted(verdict):
     """Whether the verifier named the line of code that stops the scenario."""
-    return verdict.get('verdict') == 'refuted' and bool(re.search(r'[\w./-]+:\d+', str(verdict.get('evidence') or '')))
+    return verdict.get('verdict') == 'refuted' and bool(re.search(r'(?:[./][\w-]+|\b[A-Z]\w*):\d+', str(verdict.get('evidence') or '')))
 
 
 def original(number, verdicts, known):
