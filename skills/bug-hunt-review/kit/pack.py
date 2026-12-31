@@ -28,26 +28,31 @@ WORD = re.compile(r'[A-Za-z_$][\w$]{3,}')
 
 def git(*args):
     done = subprocess.run(['git', *args], capture_output=True, text=True, errors='replace')
-    if done.returncode not in (0, 1):
+    if done.returncode:
         raise SystemExit(f"git {' '.join(args)} failed: {done.stderr.strip()}")
     return done.stdout
 
 
+def on_disk(rev):
+    """Whether the working tree holds this revision, with no uncommitted edits on top."""
+    return not git('diff', '--name-only', rev, '--')
+
+
 def sides(cmd):
     """What the diff compares: the revision before, the revision after (None is the working tree), and whether the files on disk are the after side."""
+    cmd = cmd[:cmd.index('--')] if '--' in cmd else cmd
     span = next((a for a in cmd if '..' in a and not a.startswith('-')), None)
     if span:
         left, right = re.split(r'\.\.\.?', span, maxsplit=1)
         left, right = left or 'HEAD', right or 'HEAD'
         before = git('merge-base', left, right).strip() if '...' in span else left
-        same = git('rev-parse', right + '^{tree}') == git('rev-parse', 'HEAD^{tree}')
-        return before or left, right, same
+        return before, right, on_disk(right)
     if cmd[:2] == ['git', 'show']:
         rev = next((a for a in cmd[2:] if not a.startswith('-')), 'HEAD')
-        return rev + '^', rev, git('rev-parse', rev + '^{tree}') == git('rev-parse', 'HEAD^{tree}')
-    revs = [a for a in cmd[2:cmd.index('--') if '--' in cmd else None] if not a.startswith('-')]
+        return rev + '^', rev, on_disk(rev)
+    revs = [a for a in cmd[2:] if not a.startswith('-')]
     if len(revs) > 1:
-        return revs[0], revs[1], git('rev-parse', revs[1] + '^{tree}') == git('rev-parse', 'HEAD^{tree}')
+        return revs[0], revs[1], on_disk(revs[1])
     return (revs[0] if revs else 'HEAD'), None, True
 
 
