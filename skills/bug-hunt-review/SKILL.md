@@ -16,7 +16,7 @@ From the repo root, on the branch with the change:
 # e.g. review.sh "$tmp/brief.md" git diff origin/main...HEAD
 ```
 
-`<skill>` is this folder. The script starts every agent itself, as headless Sonnet sessions at low effort. A **reader** loads the brief, the changed files and the unchanged files they lean on (`kit/pack.py`). Each hunter and the verifier is a fork of the reader, so it reads all of that from the prompt cache. Three hunters run at the same time, one for each file in `kit/hunters/`, and one verifier checks all their reports. The script prints a JSON array on stdout and a one-line run summary on stderr, which stays out of the PR.
+`<skill>` is this folder. The script starts every agent itself, as headless sessions of DeepSeek V4.1 Flash 1214 (`opencode-go/deepseek-v4.1-flash`) at `xhigh` effort (`high` from OpenCode). A **reader** loads the brief, the changed files and the unchanged files they lean on (`kit/pack.py`). Each hunter and the verifier is a fork of the reader, so it reads all of that from the prompt cache. Three hunters run at the same time, one for each file in `kit/hunters/`, and one verifier checks all their reports. The script prints a JSON array on stdout and a one-line run summary on stderr, which stays out of the PR.
 
 Only exit code 0 is a review, and there `[]` means no findings. On any other exit code the review is unavailable: stdout is empty and stderr gives the reason, such as a rejected diff command, or a hunter or verifier with no complete answer after two tries.
 
