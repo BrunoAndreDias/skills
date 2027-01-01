@@ -21,8 +21,8 @@ import pack
 
 KIT = os.path.dirname(os.path.abspath(__file__))
 HUNTERS = ('state', 'failures', 'journeys')
-MODEL = 'sonnet'
-EFFORT = 'low'
+MODEL = os.environ.get('BUG_HUNT_MODEL', 'opencode-go/deepseek-v4.1-flash')
+EFFORT = os.environ.get('BUG_HUNT_EFFORT', 'xhigh')
 TURNS = 6
 TIMEOUT = 900
 SYSTEM = 'You review code changes in the repository in the current directory. Work offline. Read files and search as you need. Never edit files, commit, or switch branches.'
