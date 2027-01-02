@@ -23,15 +23,19 @@ KIT = os.path.dirname(os.path.abspath(__file__))
 HUNTERS = ('state', 'failures', 'journeys')
 MODEL = os.environ.get('BUG_HUNT_MODEL', 'opencode-go/deepseek-v4.1-flash')
 EFFORT = os.environ.get('BUG_HUNT_EFFORT', 'xhigh')
+HUNTER_MODELS = {key: os.environ.get(f'BUG_HUNT_{key.upper()}_MODEL', MODEL) for key in HUNTERS}
 TURNS = 6
 TIMEOUT = 900
 SYSTEM = 'You review code changes in the repository in the current directory. Work offline. Read files and search as you need. Never edit files, commit, or switch branches.'
-FLAGS = [
-    '--model', MODEL, '--effort', EFFORT, '--output-format', 'json',
-    '--system-prompt', SYSTEM, '--tools', 'Read,Grep,Glob,Bash',
-    '--allowedTools', 'Read', 'Grep', 'Glob', 'Bash(git:*)', 'Bash(node:*)', 'Bash(npx:*)', 'Bash(python3:*)',
-    '--setting-sources', '', '--strict-mcp-config', '--disable-slash-commands',
-]
+
+
+def flags(model, effort=EFFORT):
+    return [
+        '--model', model, '--effort', effort, '--output-format', 'json',
+        '--system-prompt', SYSTEM, '--tools', 'Read,Grep,Glob,Bash',
+        '--allowedTools', 'Read', 'Grep', 'Glob', 'Bash(git:*)', 'Bash(node:*)', 'Bash(npx:*)', 'Bash(python3:*)',
+        '--setting-sources', '', '--strict-mcp-config', '--disable-slash-commands',
+    ]
 SEVERITIES = ('important', 'pre_existing', 'nit')
 VERDICTS = ('confirmed', 'spec_conflict', 'unsettled')
 
@@ -45,11 +49,11 @@ class Session:
         self.reader_cost = 0.0
         self.cost = 0.0
 
-    def ask(self, name, prompt):
+    def ask(self, name, prompt, model=MODEL):
         """One session's answer. The first call is the reader; every later one is a fork of it."""
         fork = ['--resume', self.reader, '--fork-session'] if self.reader else []
         env = {**os.environ, 'FORCE_PROMPT_CACHING_5M': '1'}
-        done = subprocess.run(['claude', '-p', *FLAGS, *fork], input=prompt, capture_output=True, text=True, env=env, timeout=TIMEOUT)
+        done = subprocess.run(['claude', '-p', *flags(model), *fork], input=prompt, capture_output=True, text=True, env=env, timeout=TIMEOUT)
         try:
             answer = json.loads(done.stdout)
         except ValueError:
@@ -65,11 +69,11 @@ class Session:
             self.reader, self.reader_cost = answer['session_id'], cost
         return answer.get('result') or ''
 
-    def ask_json(self, name, prompt, usable):
+    def ask_json(self, name, prompt, usable, model=MODEL):
         """The JSON value in an answer that passes `usable`, asked for twice at most."""
         for attempt in (name, name + '-again'):
             try:
-                return parse(self.ask(attempt, prompt), usable)
+                return parse(self.ask(attempt, prompt, model=model), usable)
             except (ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
                 failure = error
         raise RuntimeError(f'{name} gave no usable answer twice: {failure}')
@@ -111,7 +115,12 @@ def hunt(session):
     """Every hunter's reports, numbered, those on one file side by side."""
     def one(key):
         angle, _, leads = fill(f'hunters/{key}.md').partition('\n')
-        found = session.ask_json(f'hunt-{key}', fill('hunter.md', ANGLE=angle, LEADS=leads.strip(), TURNS=TURNS), is_hunt)
+        found = session.ask_json(
+            f'hunt-{key}',
+            fill('hunter.md', ANGLE=angle, LEADS=leads.strip(), TURNS=TURNS),
+            is_hunt,
+            model=HUNTER_MODELS[key],
+        )
         return [{**f, 'by': key} for f in found['findings'] if f.get('file') and f.get('summary')]
 
     with concurrent.futures.ThreadPoolExecutor(len(HUNTERS)) as pool:
