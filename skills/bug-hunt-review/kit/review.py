@@ -24,12 +24,13 @@ HUNTERS = ('state', 'failures', 'journeys')
 MODEL = os.environ.get('BUG_HUNT_MODEL', 'opencode-go/deepseek-v4.1-flash')
 EFFORT = os.environ.get('BUG_HUNT_EFFORT', 'xhigh')
 HUNTER_MODELS = {key: os.environ.get(f'BUG_HUNT_{key.upper()}_MODEL', MODEL) for key in HUNTERS}
+HUNTER_EFFORTS = {key: os.environ.get(f'BUG_HUNT_{key.upper()}_EFFORT', EFFORT) for key in HUNTERS}
 TURNS = 6
 TIMEOUT = 900
 SYSTEM = 'You review code changes in the repository in the current directory. Work offline. Read files and search as you need. Never edit files, commit, or switch branches.'
 
 
-def flags(model, effort=EFFORT):
+def flags(model, effort):
     return [
         '--model', model, '--effort', effort, '--output-format', 'json',
         '--system-prompt', SYSTEM, '--tools', 'Read,Grep,Glob,Bash',
@@ -49,11 +50,11 @@ class Session:
         self.reader_cost = 0.0
         self.cost = 0.0
 
-    def ask(self, name, prompt, model=MODEL):
+    def ask(self, name, prompt, model=MODEL, effort=EFFORT):
         """One session's answer. The first call is the reader; every later one is a fork of it."""
         fork = ['--resume', self.reader, '--fork-session'] if self.reader else []
         env = {**os.environ, 'FORCE_PROMPT_CACHING_5M': '1'}
-        done = subprocess.run(['claude', '-p', *flags(model), *fork], input=prompt, capture_output=True, text=True, env=env, timeout=TIMEOUT)
+        done = subprocess.run(['claude', '-p', *flags(model, effort), *fork], input=prompt, capture_output=True, text=True, env=env, timeout=TIMEOUT)
         try:
             answer = json.loads(done.stdout)
         except ValueError:
@@ -69,11 +70,11 @@ class Session:
             self.reader, self.reader_cost = answer['session_id'], cost
         return answer.get('result') or ''
 
-    def ask_json(self, name, prompt, usable, model=MODEL):
+    def ask_json(self, name, prompt, usable, model=MODEL, effort=EFFORT):
         """The JSON value in an answer that passes `usable`, asked for twice at most."""
         for attempt in (name, name + '-again'):
             try:
-                return parse(self.ask(attempt, prompt, model=model), usable)
+                return parse(self.ask(attempt, prompt, model=model, effort=effort), usable)
             except (ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
                 failure = error
         raise RuntimeError(f'{name} gave no usable answer twice: {failure}')
@@ -120,6 +121,7 @@ def hunt(session):
             fill('hunter.md', ANGLE=angle, LEADS=leads.strip(), TURNS=TURNS),
             is_hunt,
             model=HUNTER_MODELS[key],
+            effort=HUNTER_EFFORTS[key],
         )
         return [{**f, 'by': key} for f in found['findings'] if f.get('file') and f.get('summary')]
 
